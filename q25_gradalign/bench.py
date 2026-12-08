@@ -20,18 +20,13 @@ def main():
             got = core.window_grad(parts)
             st = core.stats()
         dt = (time.perf_counter() - t0) / 200
-        by_naive = cases.naive_grad(parts)
-        print("case=%-7s elems=%3d reads=%3d peak=%2d ms=%.4f "
-              "drift_refine=%.3e naive_drift_refine=%.3e |naive-now|=%.3e "
-              "restamp_vs_repeat core=%.1e naive=%.3e"
-              % (case, width * len(parts), st["reads"], st["peak"], dt * 1e3,
+        print("case=%-7s elems=%3d reads=%3d/%3d peak=%2d/%2d ms=%.4f "
+              "drift_refine=%.3e naive_drift_refine=%.3e |naive-now|=%.3e"
+              % (case, width * len(parts), st["reads"], int(width * len(parts) * 1.6),
+                 st["peak"], int(width * 1.6), dt * 1e3,
                  drift(got, core.window_grad(finer)),
-                 drift(by_naive, cases.naive_grad(finer)),
-                 drift(by_naive, got),
-                 drift(core.window_grad(cases.restamp(parts, 0, 9)),
-                       core.window_grad(cases.repeat(parts, 0, 9))),
-                 drift(cases.naive_grad(cases.restamp(parts, 0, 9)),
-                       cases.naive_grad(cases.repeat(parts, 0, 9)))))
+                 drift(cases.naive_grad(parts), cases.naive_grad(finer)),
+                 drift(cases.naive_grad(parts), got)))
 
 
 if __name__ == "__main__":

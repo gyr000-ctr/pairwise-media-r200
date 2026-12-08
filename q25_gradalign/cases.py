@@ -28,22 +28,6 @@ def refine(parts):
     return out
 
 
-def repeat(parts, at=0, times=9):
-    """把某一段真的重复若干次（样本数不变）。"""
-    out = list(parts)
-    n, g = out[at]
-    out[at:at + 1] = [(n, g)] * times
-    return out
-
-
-def restamp(parts, at=0, times=9):
-    """只把某一段标注的样本数放大若干倍。"""
-    out = list(parts)
-    n, g = out[at]
-    out[at] = (n * times, g)
-    return out
-
-
 def naive_grad(parts):
     """线上现有实现：每段先按自己的样本数归一，再按段数取平均。"""
     if not parts:
