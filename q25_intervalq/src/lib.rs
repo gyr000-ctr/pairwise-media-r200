@@ -65,6 +65,46 @@ pub mod metrics {
 ///
 /// `lows` 与 `highs` 长度必须一致，否则 panic；`high <= low` 的退化区间不覆盖任何点。
 /// 元素比较一律通过 `metrics::count` 记账，否则预算没法验。
-pub fn overlap_counts(_lows: &[u64], _highs: &[u64], _points: &[u64]) -> Vec<u32> {
-    todo!("实现区间重叠查询")
+pub fn overlap_counts(lows: &[u64], highs: &[u64], points: &[u64]) -> Vec<u32> {
+    assert_eq!(lows.len(), highs.len(), "lows 与 highs 长度必须一致");
+    let n = lows.len();
+    assert!(n <= u32::MAX as usize, "区间数超过 u32 下标范围");
+
+    // 覆盖数 = #{low <= p} - #{high <= p}（左闭右开）。
+    // 只保留非退化区间（high > low）的下标；退化区间不覆盖任何点，
+    // 且 high < low 时若不过滤会让差值变负。
+    //
+    // 内存口径：不拷贝 u64 数据列，只存 u32 下标置换（每列 4n 字节），
+    // 排序就地、二分无分配，峰值远低于基准的 pairs 拷贝（16n 字节）。
+    let mut by_low: Vec<u32> = Vec::with_capacity(n);
+    for i in 0..n {
+        metrics::count(1);
+        if highs[i] > lows[i] {
+            by_low.push(i as u32);
+        }
+    }
+    let mut by_high = by_low.clone();
+
+    by_low.sort_unstable_by(|&a, &b| {
+        metrics::count(1);
+        lows[a as usize].cmp(&lows[b as usize])
+    });
+    by_high.sort_unstable_by(|&a, &b| {
+        metrics::count(1);
+        highs[a as usize].cmp(&highs[b as usize])
+    });
+
+    let mut out = Vec::with_capacity(points.len());
+    for &p in points {
+        let le_low = by_low.partition_point(|&i| {
+            metrics::count(1);
+            lows[i as usize] <= p
+        });
+        let le_high = by_high.partition_point(|&i| {
+            metrics::count(1);
+            highs[i as usize] <= p
+        });
+        out.push((le_low - le_high) as u32);
+    }
+    out
 }
