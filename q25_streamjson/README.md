@@ -8,6 +8,7 @@
 
 ```bash
 cd q25_streamjson && python check.py          # 验收（功能 + 两条指标）
+cd q25_streamjson && python check_extra.py    # 补充验收（切点穷举/折叠路径/边界 fuzz）
 cd q25_streamjson && python bench.py          # 只看指标
 ```
 
